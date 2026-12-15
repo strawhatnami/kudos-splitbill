@@ -220,4 +220,1186 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button onclick="copy
+                    <button onclick="copyGroupSummaryToWhatsApp()" id="copyAllWaBtn" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Salin Semua ke WhatsApp</span>
+                    </button>
+                    <button onclick="confirmClearAllOrders()" id="clearAllBtn" class="flex items-center gap-1.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Hapus Semua</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900 text-white rounded-2xl p-5 sm:p-6 mb-6 shadow-lg grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="bg-zinc-800/70 rounded-xl p-3.5 border border-zinc-700/60">
+                    <p class="text-xs text-zinc-400">Total Subtotal Grup</p>
+                    <p id="groupSubtotal" class="font-display font-bold text-lg sm:text-xl mt-1 text-white">Rp 0</p>
+                </div>
+                <div class="bg-zinc-800/70 rounded-xl p-3.5 border border-zinc-700/60">
+                    <p class="text-xs text-zinc-400">Total Service Charge (5%)</p>
+                    <p id="groupService" class="font-display font-bold text-lg sm:text-xl mt-1 text-amber-300">Rp 0</p>
+                </div>
+                <div class="bg-zinc-800/70 rounded-xl p-3.5 border border-zinc-700/60">
+                    <p class="text-xs text-zinc-400">Total Pajak PB1 (11%)</p>
+                    <p id="groupTax" class="font-display font-bold text-lg sm:text-xl mt-1 text-sky-300">Rp 0</p>
+                </div>
+                <div class="bg-emerald-600 rounded-xl p-3.5 shadow-inner">
+                    <p class="text-xs text-emerald-100 font-medium">Grand Total Keseluruhan</p>
+                    <p id="groupGrandTotal" class="font-display font-extrabold text-xl sm:text-2xl mt-1 text-white">Rp 0</p>
+                </div>
+            </div>
+
+            <div id="submittedOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 mt-12 py-6 px-4 text-center text-xs text-zinc-500">
+        <p class="font-semibold text-zinc-700">Kudos Coffee & Matcha Bar • Surabaya</p>
+        <p class="mt-1">Harga belum termasuk Service Charge 5% dan Pajak Restoran (PB1) 11%. Terhubung ke Firebase Firestore.</p>
+    </footer>
+
+    <!-- MODAL 1: Variant Selector Modal -->
+    <div id="variantModal" class="hidden fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-stone-200 overflow-hidden animate-modal">
+            <div class="px-5 py-4 bg-zinc-900 text-white flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Pilih Varian Menu</span>
+                    <h3 id="variantModalTitle" class="font-display font-bold text-lg leading-tight mt-0.5">Nama Menu</h3>
+                </div>
+                <button onclick="closeVariantModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="variantModalDesc" class="text-xs text-zinc-500"></p>
+                <div>
+                    <label id="variantGroupLabel" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-2">Pilihan Varian:</label>
+                    <div id="variantOptionsContainer" class="grid grid-cols-1 gap-2"></div>
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button onclick="closeVariantModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-stone-100 transition">Batal</button>
+                    <button onclick="confirmVariantSelection()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">
+                        Tambahkan ke Pesanan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Receipt Modal on Order Submit -->
+    <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-zinc-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-stone-200 overflow-hidden animate-modal my-8">
+            <div class="bg-emerald-600 text-white px-6 py-5 text-center relative">
+                <button onclick="closeReceiptModal()" class="absolute right-4 top-4 text-emerald-100 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2.5">
+                    <i data-lucide="check" class="w-7 h-7 text-white"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-xl">Pesanan Tersimpan!</h3>
+                <p class="text-xs text-emerald-100 mt-0.5">Tersinkronisasi ke Cloud Database</p>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-dashed border-stone-300">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-bold">Nama Pemesan</p>
+                        <p id="receiptCustomerName" class="font-display font-extrabold text-lg text-zinc-900">-</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-bold">Waktu</p>
+                        <p id="receiptTimestamp" class="text-xs font-medium text-zinc-600">-</p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-zinc-400 font-bold mb-2">Rincian Menu</p>
+                    <div id="receiptItemsContainer" class="space-y-2 max-h-52 overflow-y-auto pr-1 text-sm"></div>
+                </div>
+
+                <div class="bg-stone-50 rounded-xl p-4 border border-stone-200/80 space-y-2 text-sm">
+                    <div class="flex justify-between text-zinc-600">
+                        <span>Subtotal</span>
+                        <span id="receiptSubtotal" class="font-medium text-zinc-900">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-zinc-600">
+                        <span>Service Charge (5%)</span>
+                        <span id="receiptService" class="font-medium text-zinc-900">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-zinc-600">
+                        <span id="receiptTaxLabel">Pajak PB1 (11%)</span>
+                        <span id="receiptTax" class="font-medium text-zinc-900">Rp 0</span>
+                    </div>
+                    <div class="pt-2.5 border-t border-stone-200 flex justify-between items-center">
+                        <span class="font-display font-bold text-zinc-900">TOTAL HARUS DIBAYAR</span>
+                        <span id="receiptGrandTotal" class="font-display font-extrabold text-xl text-emerald-700">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button id="receiptCopyWaBtn" class="flex items-center justify-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold py-3 px-3 rounded-xl transition">
+                        <i data-lucide="copy" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Salin Struk (WA)</span>
+                    </button>
+                    <button onclick="startNextPersonOrder()" class="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-3 px-3 rounded-xl transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Tambah Orang Lain</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Custom Confirmation Dialog -->
+    <div id="confirmDialogModal" class="hidden fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-stone-200 animate-modal text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 id="confirmDialogTitle" class="font-display font-bold text-lg text-zinc-900">Konfirmasi Hapus</h3>
+            <p id="confirmDialogText" class="text-sm text-zinc-500 mt-1">Apakah Anda yakin ingin menghapus data ini?</p>
+            <div class="grid grid-cols-2 gap-2.5 mt-5">
+                <button onclick="closeConfirmDialog()" class="py-2.5 px-4 rounded-xl text-xs font-bold bg-stone-100 hover:bg-stone-200 text-zinc-700 transition">Batal</button>
+                <button id="confirmDialogProceedBtn" class="py-2.5 px-4 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION SCRIPT -->
+    <script>
+        // =========================================================================
+        // 1. COMPLETE KUDOS COFFEE & MATCHA BAR MENU DATA
+        // =========================================================================
+        const MENU_DATA = [
+            // --- MATCHA ---
+            { id: 'm1', category: 'MATCHA', name: 'Matcha Creme Brulee', price: 45000, desc: 'Signature matcha dengan lapisan gula karamel renyah' },
+            { id: 'm2', category: 'MATCHA', name: 'Matcha Orange Soda', price: 45000, desc: 'Perpaduan segar matcha, jeruk, dan soda' },
+            { id: 'm3', category: 'MATCHA', name: 'Affogato Matcha', price: 43000, desc: 'Es krim vanilla disiram shot matcha pekat' },
+            { id: 'm4', category: 'MATCHA', name: 'Kudos Ice Matcha', price: 45000, desc: 'Matcha spesial racikan khas Kudos (Ice)' },
+            { id: 'm5', category: 'MATCHA', name: 'Hot Matcha Latte', price: 40000, desc: 'Matcha latte hangat creamy' },
+            { id: 'm6', category: 'MATCHA', name: 'Ice Matcha Latte', price: 43000, desc: 'Matcha latte dingin menyegarkan' },
+
+            // --- COFFEE (HOT) ---
+            { id: 'ch1', category: 'COFFEE (HOT)', name: 'Hot Creme Brulee', price: 40000, desc: '100% Full Arabica dengan topping creme brulee hangat' },
+            { id: 'ch2', category: 'COFFEE (HOT)', name: 'Hot Espresso', price: 24000, desc: 'Ekstrak kopi murni 100% Arabica' },
+            { id: 'ch3', category: 'COFFEE (HOT)', name: 'Hot Latte', price: 36000, desc: 'Espresso dengan steamed milk lembut' },
+            { id: 'ch4', category: 'COFFEE (HOT)', name: 'Hot Cappuccino', price: 38000, desc: 'Espresso dengan foam susu tebal' },
+            { id: 'ch5', category: 'COFFEE (HOT)', name: 'Hot Piccolo', price: 32000, desc: 'Ristretto dengan takaran susu hangat pas' },
+            { id: 'ch6', category: 'COFFEE (HOT)', name: 'Hot Americano', price: 32000, desc: 'Espresso dengan air panas' },
+            { id: 'ch7', category: 'COFFEE (HOT)', name: 'Hot Orange Coffee', price: 40000, desc: 'Kopi Arabica hangat dengan sentuhan aroma jeruk' },
+            { id: 'ch8', category: 'COFFEE (HOT)', name: 'Hot Caramel Coffee', price: 40000, desc: 'Kopi susu hangat dengan manis karamel' },
+            { id: 'ch9', category: 'COFFEE (HOT)', name: 'Hot Coconut Coffee', price: 40000, isNew: true, desc: 'Menu Baru! Kopi hangat dengan gurih kelapa' },
+
+            // --- COFFEE (ICE) ---
+            { id: 'ci1', category: 'COFFEE (ICE)', name: 'Ice Creme Brulee', price: 42000, desc: 'Es kopi susu dengan lapisan creme brulee' },
+            { id: 'ci2', category: 'COFFEE (ICE)', name: 'Ice Latte', price: 39000, desc: 'Es kopi susu 100% Arabica' },
+            { id: 'ci3', category: 'COFFEE (ICE)', name: 'Ice Cappuccino', price: 40000, desc: 'Es cappuccino dingin dan creamy' },
+            { id: 'ci4', category: 'COFFEE (ICE)', name: 'Kudos Ice Coffee', price: 45000, desc: 'Es kopi susu signature andalan Kudos' },
+            { id: 'ci5', category: 'COFFEE (ICE)', name: 'Ice Americano', price: 32000, desc: 'Es kopi hitam 100% Arabica' },
+            { id: 'ci6', category: 'COFFEE (ICE)', name: 'Ice Orange Coffee', price: 45000, desc: 'Es kopi segar dengan perasan jeruk' },
+            { id: 'ci7', category: 'COFFEE (ICE)', name: 'Ice Caramel Coffee', price: 45000, desc: 'Es kopi dengan sirup karamel' },
+            { id: 'ci8', category: 'COFFEE (ICE)', name: 'Affogato Coffee', price: 45000, desc: 'Es krim vanilla disiram espresso hangat' },
+            { id: 'ci9', category: 'COFFEE (ICE)', name: 'Ice Coconut Coffee', price: 45000, isNew: true, desc: 'Menu Baru! Es kopi dengan rasa kelapa tropis' },
+
+            // --- KUDOS SPECIAL ---
+            { id: 'ks1', category: 'KUDOS SPECIAL', name: 'Hot Thai Tea', price: 32000, desc: 'Teh Thailand autentik hangat' },
+            { id: 'ks2', category: 'KUDOS SPECIAL', name: 'Hot Red Velvet', price: 38000, desc: 'Minuman red velvet hangat creamy' },
+            { id: 'ks3', category: 'KUDOS SPECIAL', name: 'Hot Mocha Latte', price: 38000, desc: 'Perpaduan espresso, cokelat, dan susu hangat' },
+            { id: 'ks4', category: 'KUDOS SPECIAL', name: 'Ice Red Velvet', price: 40000, desc: 'Minuman red velvet dingin manis lembut' },
+            { id: 'ks5', category: 'KUDOS SPECIAL', name: 'Ice Thai Tea', price: 35000, desc: 'Es teh Thailand segar' },
+            { id: 'ks6', category: 'KUDOS SPECIAL', name: 'Ice Rose Thai Tea', price: 42000, desc: 'Es Thai Tea dengan aroma bunga mawar' },
+            { id: 'ks7', category: 'KUDOS SPECIAL', name: 'Ice Mocha Latte', price: 40000, desc: 'Es kopi cokelat susu' },
+
+            // --- MOCKTAIL & MANUAL BREW ---
+            { id: 'mm1', category: 'MOCKTAIL & MANUAL BREW', name: 'Exoticoffee', price: 38000, desc: 'Espresso, passion fruit, orange, vanilla' },
+            { id: 'mm2', category: 'MOCKTAIL & MANUAL BREW', name: 'Sweet Suika', price: 38000, desc: 'Watermelon, vanilla, simple syrup' },
+            { id: 'mm3', category: 'MOCKTAIL & MANUAL BREW', name: 'Manual Brew Aeropress', price: 38000, desc: 'Seasonal Single Origin Coffee Beans' },
+            { id: 'mm4', category: 'MOCKTAIL & MANUAL BREW', name: 'Manual Brew V60', price: 40000, desc: 'Seasonal Single Origin Coffee Beans' },
+            { id: 'mm5', category: 'MOCKTAIL & MANUAL BREW', name: 'Mineral Water', price: 12000, desc: 'Air mineral botol' },
+
+            // --- CHOCOLATE ---
+            { id: 'cho1', category: 'CHOCOLATE', name: 'Hot Chocolate', price: 40000, desc: 'Cokelat panas pekat dan lembut' },
+            { id: 'cho2', category: 'CHOCOLATE', name: 'Ice Chocolate', price: 45000, desc: 'Es cokelat klasik favorit' },
+            { id: 'cho3', category: 'CHOCOLATE', name: 'Affogato Choco', price: 45000, desc: 'Es krim dengan siraman cokelat kental' },
+            { id: 'cho4', category: 'CHOCOLATE', name: 'Kudos Ice Chocolate', price: 46000, desc: 'Signature es cokelat spesial Kudos' },
+
+            // --- ICY DRINKS ---
+            { id: 'icy1', category: 'ICY DRINKS', name: 'Lemon Mojito', price: 38000, desc: 'Soda segar dengan perasan lemon dan mint' },
+            { id: 'icy2', category: 'ICY DRINKS', name: 'Green Apple', price: 38000, desc: 'Soda segar rasa apel hijau' },
+            { id: 'icy3', category: 'ICY DRINKS', name: 'Lychee Mojito', price: 38000, desc: 'Soda menyegarkan dengan buah leci' },
+            { id: 'icy4', category: 'ICY DRINKS', name: 'Mojitea', price: 38000, desc: 'Perpaduan teh segar, mint, dan soda' },
+            { id: 'icy5', category: 'ICY DRINKS', name: 'Milk Tea', price: 38000, desc: 'Teh susu dingin manis dan segar' },
+
+            // --- REGULAR TEA ---
+            { id: 'tea1', category: 'REGULAR TEA', name: 'Ice Tea Lychee', price: 45000, desc: 'Es teh manis dengan buah leci' },
+            { id: 'tea2', category: 'REGULAR TEA', name: 'Ice Tea Lemon', price: 45000, desc: 'Es teh lemon segar' },
+            { id: 'tea3', category: 'REGULAR TEA', name: 'Ice Tea', price: 45000, desc: 'Es teh racikan Kudos' },
+            { id: 'tea4', category: 'REGULAR TEA', name: 'Hot Tea', price: 25000, desc: 'Teh hangat klasik' },
+            { id: 'tea5', category: 'REGULAR TEA', name: 'Hot Lemon Tea', price: 28000, desc: 'Teh lemon hangat' },
+
+            // --- AMAZING RICE ---
+            { 
+                id: 'rice1', 
+                category: 'AMAZING RICE', 
+                name: 'Beef & Mushrooms', 
+                price: 63000, 
+                desc: 'Beef patty ramuan Kudos dengan saus rendang',
+                variantLabel: 'Pilih Nasi',
+                variants: ['Nasi Spicy', 'Nasi Garlic', 'Nasi Butter']
+            },
+            { 
+                id: 'rice2', 
+                category: 'AMAZING RICE', 
+                name: 'Kari Kudos', 
+                price: 63000, 
+                desc: 'Nasi kari Jepang gurih dengan pilihan topping',
+                variantLabel: 'Pilih Topping',
+                variants: ['Seafood', 'Beef']
+            },
+            { 
+                id: 'rice3', 
+                category: 'AMAZING RICE', 
+                name: 'Nasi Goreng', 
+                price: 58000, 
+                desc: 'Nasi goreng gurih sesuai pilihan rasa favoritmu',
+                variantLabel: 'Pilih Varian Rasa',
+                variants: ['Smoked Beef', 'Seafood', 'Cakalang']
+            },
+            { id: 'rice4', category: 'AMAZING RICE', name: 'Nasi Tom Yum Soup', price: 55000, desc: 'Nasi dengan kuah sup tom yum seafood kaya rasa' },
+
+            // --- PASTA PLAY ---
+            { 
+                id: 'pas1', 
+                category: 'PASTA PLAY', 
+                name: 'Aglio Olio', 
+                price: 55000, 
+                desc: 'Pasta aglio olio pedas gurih dengan pilihan protein',
+                variantLabel: 'Pilih Topping',
+                variants: ['Tuna', 'Udang']
+            },
+            { id: 'pas2', category: 'PASTA PLAY', name: 'Lemon Cream Tuna', price: 55000, desc: 'Pasta saus creamy lemon, tuna, dan parmesan' },
+            { id: 'pas3', category: 'PASTA PLAY', name: 'Chicken Alfredo', price: 55000, desc: 'Pasta potongan daging ayam & saus mentega' },
+            { id: 'pas4', category: 'PASTA PLAY', name: 'Salmon & Leek', price: 68000, desc: 'Pasta salmon asap, daun bawang, dan saus lemon cream' },
+            { id: 'pas5', category: 'PASTA PLAY', name: 'Home Made Bolognese', price: 58000, desc: 'Pasta saus bolognese rumahan & taburan parmesan' },
+            { id: 'pas6', category: 'PASTA PLAY', name: 'Spicy Abon Cakalang', price: 65000, desc: 'Pasta abon cakalang pedas Manado, cabai merah & paprika' },
+
+            // --- HOT DOG! ---
+            { id: 'hd1', category: 'HOT DOG!', name: 'Hot Dog Bolognese', price: 53000, desc: 'Hot dog dengan saus bolognese di atas sosis gurih' },
+            { id: 'hd2', category: 'HOT DOG!', name: 'Hot Dog Cheese & Mayo', price: 53000, desc: 'Hot dog sosis dengan topping keju & saus mayonaise' },
+
+            // --- SNACKS ---
+            { 
+                id: 'snk1', 
+                category: 'SNACKS', 
+                name: 'French Fries', 
+                price: 48000, 
+                desc: 'Potongan kentang goreng segar dengan pilihan topping',
+                variantLabel: 'Pilih Topping Fries',
+                variants: ['Beef Bolognese', 'Parmesan']
+            },
+            { id: 'snk2', category: 'SNACKS', name: 'Complete Fried Platter', price: 53000, desc: 'Camilan bersama: kentang goreng, chicken popcorn & sosis' },
+            { id: 'snk3', category: 'SNACKS', name: 'French Toast Nutella', price: 48000, desc: 'Roti tawar goreng telur dengan isian Nutella' },
+
+            // --- SOUP ---
+            { id: 'sup1', category: 'SOUP', name: 'Cream Potato Soup - Smoked Salmon', price: 58000, desc: 'Sup kentang gurih kental dengan smoked salmon & garlic bread' },
+            { id: 'sup2', category: 'SOUP', name: 'Cream Potato Soup - Mushroom', price: 48000, desc: 'Sup kentang gurih kental dengan jamur & garlic bread' },
+
+            // --- KIDS MENU ---
+            { id: 'kid1', category: 'KIDS MENU', name: 'Carbonara Pasta (Kids)', price: 53000, desc: 'Pasta porsi anak + chicken nugget + segelas susu segar' },
+            { id: 'kid2', category: 'KIDS MENU', name: 'Pomodoro Pasta (Kids)', price: 53000, desc: 'Pasta saus pomodoro & mozzarella + segelas susu segar' }
+        ];
+
+        const CATEGORIES = [
+            'SEMUA', 'MATCHA', 'COFFEE (HOT)', 'COFFEE (ICE)', 'KUDOS SPECIAL',
+            'MOCKTAIL & MANUAL BREW', 'CHOCOLATE', 'ICY DRINKS', 'REGULAR TEA',
+            'AMAZING RICE', 'PASTA PLAY', 'HOT DOG!', 'SNACKS', 'SOUP', 'KIDS MENU'
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let state = {
+            selectedCategory: 'SEMUA',
+            searchQuery: '',
+            currentCart: [],
+            editingOrderId: null,
+            submittedOrders: [],
+            taxMode: 'compound',
+            activeVariantItem: null,
+            selectedVariantOption: null
+        };
+
+        const TAX_MODE_KEY = 'kudos_split_bill_tax_mode_v1';
+
+        function formatRupiah(amount) {
+            return 'Rp ' + Math.round(amount).toLocaleString('id-ID');
+        }
+
+        function calculateBill(items) {
+            const subtotal = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const serviceCharge = subtotal * 0.05;
+            const taxBase = state.taxMode === 'compound' ? (subtotal + serviceCharge) : subtotal;
+            const tax = taxBase * 0.11;
+            const grandTotal = subtotal + serviceCharge + tax;
+            return { subtotal, serviceCharge, tax, grandTotal };
+        }
+
+        // =========================================================================
+        // 3. INITIALIZATION
+        // =========================================================================
+        function initApp() {
+            try {
+                const savedTaxMode = localStorage.getItem(TAX_MODE_KEY);
+                if (savedTaxMode === 'simple' || savedTaxMode === 'compound') {
+                    state.taxMode = savedTaxMode;
+                }
+            } catch (e) {}
+
+            updateTaxModeUI();
+            renderCategoryTabs();
+            renderMenu();
+            renderCart();
+            renderSubmittedOrders();
+            lucide.createIcons();
+
+            document.getElementById('customerName').addEventListener('input', function() {
+                if (this.value.trim().length > 0) {
+                    document.getElementById('nameErrorMsg').classList.add('hidden');
+                    this.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
+                }
+            });
+        }
+
+        // Callback yang dipanggil otomatis oleh Firebase onSnapshot setiap ada update data
+        window.onFirebaseOrdersUpdated = function(liveOrders) {
+            state.submittedOrders = liveOrders;
+            renderSubmittedOrders();
+        };
+
+        // =========================================================================
+        // 4. TAX SETTINGS LOGIC
+        // =========================================================================
+        function toggleSettingsPanel() {
+            document.getElementById('settingsPanel').classList.toggle('hidden');
+        }
+
+        function setTaxMode(mode) {
+            state.taxMode = mode;
+            localStorage.setItem(TAX_MODE_KEY, mode);
+            updateTaxModeUI();
+            renderCart();
+            renderSubmittedOrders();
+            showToast(
+                mode === 'compound' 
+                    ? 'Pajak 11% dihitung dari (Subtotal + Service Charge 5%)' 
+                    : 'Pajak 11% dihitung langsung dari Subtotal saja'
+            );
+        }
+
+        function updateTaxModeUI() {
+            const btnCompound = document.getElementById('taxModeCompound');
+            const btnSimple = document.getElementById('taxModeSimple');
+            const liveTaxLabel = document.getElementById('liveTaxLabel');
+
+            if (state.taxMode === 'compound') {
+                btnCompound.className = 'px-3 py-1.5 rounded-lg font-semibold transition bg-emerald-600 text-white';
+                btnSimple.className = 'px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white';
+                liveTaxLabel.textContent = 'Pajak PB1 (11% incl. SC)';
+            } else {
+                btnSimple.className = 'px-3 py-1.5 rounded-lg font-semibold transition bg-emerald-600 text-white';
+                btnCompound.className = 'px-3 py-1.5 rounded-lg font-semibold transition text-zinc-400 hover:text-white';
+                liveTaxLabel.textContent = 'Pajak PB1 (11% dari Subtotal)';
+            }
+        }
+
+        // =========================================================================
+        // 5. MENU RENDERING, SEARCH & FILTERING
+        // =========================================================================
+        function renderCategoryTabs() {
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.selectedCategory === cat;
+                return `
+                    <button 
+                        onclick="selectCategory('${cat}')"
+                        class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide transition cursor-pointer ${
+                            isActive 
+                                ? 'bg-zinc-900 text-white shadow-xs' 
+                                : 'bg-stone-100 text-zinc-600 hover:bg-stone-200'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            state.selectedCategory = cat;
+            renderCategoryTabs();
+            renderMenu();
+        }
+
+        function handleSearch(query) {
+            state.searchQuery = query.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (state.searchQuery.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            renderMenu();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            handleSearch('');
+            input.focus();
+        }
+
+        function getItemTotalQtyInCart(menuId) {
+            return state.currentCart
+                .filter(c => c.menuId === menuId)
+                .reduce((sum, c) => sum + c.qty, 0);
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menuContainer');
+            const filtered = MENU_DATA.filter(item => {
+                const matchesCat = state.selectedCategory === 'SEMUA' || item.category === state.selectedCategory;
+                const matchesSearch = !state.searchQuery || 
+                    item.name.toLowerCase().includes(state.searchQuery) ||
+                    item.category.toLowerCase().includes(state.searchQuery) ||
+                    (item.desc && item.desc.toLowerCase().includes(state.searchQuery)) ||
+                    (item.variants && item.variants.some(v => v.toLowerCase().includes(state.searchQuery)));
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-stone-200">
+                        <i data-lucide="search-x" class="w-10 h-10 text-stone-300 mx-auto mb-2"></i>
+                        <h3 class="font-display font-bold text-base text-zinc-800">Menu tidak ditemukan</h3>
+                        <p class="text-xs text-zinc-500 mt-1">Coba kata kunci lain atau reset filter kategori.</p>
+                        <button onclick="clearSearch(); selectCategory('SEMUA');" class="mt-4 px-4 py-2 bg-zinc-900 text-white text-xs font-bold rounded-xl">Tampilkan Semua Menu</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const grouped = {};
+            filtered.forEach(item => {
+                if (!grouped[item.category]) grouped[item.category] = [];
+                grouped[item.category].push(item);
+            });
+
+            let html = '';
+            for (const [category, items] of Object.entries(grouped)) {
+                html += `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between px-1">
+                            <h3 class="font-display font-extrabold text-sm sm:text-base tracking-tight text-zinc-800 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                ${category}
+                            </h3>
+                            <span class="text-xs font-medium text-zinc-400">${items.length} menu</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${items.map(item => renderMenuCard(item)).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (state.selectedCategory === 'SEMUA' && !state.searchQuery) {
+                html += `
+                    <div class="bg-rose-50/80 border border-rose-200/80 rounded-xl p-3.5 flex items-center gap-3 text-xs text-rose-800">
+                        <i data-lucide="ban" class="w-4 h-4 text-rose-600 shrink-0"></i>
+                        <span><strong>Catatan Menu:</strong> Kategori <em>BREAKFAST</em> tidak tersedia (ditandai silang pada buku menu Kudos).</span>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function renderMenuCard(item) {
+            const qtyInCart = getItemTotalQtyInCart(item.id);
+            const hasVariants = item.variants && item.variants.length > 0;
+
+            return `
+                <div class="bg-white rounded-2xl p-4 border transition flex flex-col justify-between gap-3 ${
+                    qtyInCart > 0 
+                        ? 'border-emerald-500 ring-1 ring-emerald-500/30 shadow-sm' 
+                        : 'border-stone-200/90 hover:border-stone-300 shadow-2xs'
+                }">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-display font-bold text-sm text-zinc-900 leading-snug">
+                                ${item.name}
+                                ${item.isNew ? '<span class="ml-1.5 inline-block text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-600 align-middle">NEW</span>' : ''}
+                            </h4>
+                            <span class="font-display font-extrabold text-sm text-emerald-700 shrink-0">${formatRupiah(item.price)}</span>
+                        </div>
+                        <p class="text-xs text-zinc-500 mt-1 line-clamp-2">${item.desc || ''}</p>
+                        ${hasVariants ? `
+                            <div class="mt-2 flex flex-wrap gap-1">
+                                ${item.variants.map(v => `<span class="text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 px-2 py-0.5 rounded-md">${v}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+                        ${qtyInCart > 0 ? `
+                            <span class="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                                ${qtyInCart} di pesanan
+                            </span>
+                        ` : `
+                            <span class="text-[11px] text-zinc-400">${hasVariants ? 'Pilih varian' : 'Siap dipesan'}</span>
+                        `}
+
+                        ${!hasVariants && qtyInCart > 0 ? `
+                            <div class="flex items-center gap-2 bg-stone-100 rounded-xl p-1">
+                                <button onclick="decrementMenuDirect('${item.id}')" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-zinc-700 hover:text-rose-600 flex items-center justify-center shadow-2xs transition cursor-pointer">
+                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <span class="text-xs font-extrabold w-5 text-center">${qtyInCart}</span>
+                                <button onclick="handleAddMenuClick('${item.id}')" class="w-7 h-7 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-2xs transition cursor-pointer">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        ` : `
+                            <button onclick="handleAddMenuClick('${item.id}')" class="flex items-center gap-1.5 bg-zinc-900 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>${hasVariants ? 'Pilih & Tambah' : 'Tambah'}</span>
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 6. CART & VARIANT SELECTION LOGIC
+        // =========================================================================
+        function handleAddMenuClick(menuId) {
+            const item = MENU_DATA.find(m => m.id === menuId);
+            if (!item) return;
+            if (item.variants && item.variants.length > 0) openVariantModal(item);
+            else addItemToCart(item, null);
+        }
+
+        function openVariantModal(item) {
+            state.activeVariantItem = item;
+            state.selectedVariantOption = item.variants[0];
+
+            document.getElementById('variantModalTitle').textContent = `${item.name} (${formatRupiah(item.price)})`;
+            document.getElementById('variantModalDesc').textContent = item.desc || '';
+            document.getElementById('variantGroupLabel').textContent = item.variantLabel || 'Pilih Varian:';
+
+            const optionsContainer = document.getElementById('variantOptionsContainer');
+            optionsContainer.innerHTML = item.variants.map((variant, idx) => `
+                <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer transition ${
+                    idx === 0 ? 'border-emerald-600 bg-emerald-50/50' : 'border-stone-200 hover:bg-stone-50'
+                }" onclick="selectVariantRadio(this, '${variant}')">
+                    <div class="flex items-center gap-2.5">
+                        <input type="radio" name="variantRadio" value="${variant}" ${idx === 0 ? 'checked' : ''} class="accent-emerald-600 w-4 h-4">
+                        <span class="text-sm font-semibold text-zinc-800">${variant}</span>
+                    </div>
+                    <span class="text-xs font-bold text-emerald-700">+ ${formatRupiah(item.price)}</span>
+                </label>
+            `).join('');
+
+            document.getElementById('variantModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function selectVariantRadio(labelEl, variantValue) {
+            state.selectedVariantOption = variantValue;
+            document.querySelectorAll('#variantOptionsContainer label').forEach(lbl => {
+                lbl.classList.remove('border-emerald-600', 'bg-emerald-50/50');
+                lbl.classList.add('border-stone-200');
+            });
+            labelEl.classList.remove('border-stone-200');
+            labelEl.classList.add('border-emerald-600', 'bg-emerald-50/50');
+        }
+
+        function closeVariantModal() {
+            document.getElementById('variantModal').classList.add('hidden');
+            state.activeVariantItem = null;
+            state.selectedVariantOption = null;
+        }
+
+        function confirmVariantSelection() {
+            if (!state.activeVariantItem || !state.selectedVariantOption) return;
+            addItemToCart(state.activeVariantItem, state.selectedVariantOption);
+            closeVariantModal();
+        }
+
+        function addItemToCart(item, variant) {
+            const cartKey = variant ? `${item.id}__${variant}` : item.id;
+            const existing = state.currentCart.find(c => c.cartKey === cartKey);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.currentCart.push({
+                    cartKey,
+                    menuId: item.id,
+                    name: item.name,
+                    variant: variant || null,
+                    price: item.price,
+                    qty: 1
+                });
+            }
+
+            renderCart();
+            renderMenu();
+        }
+
+        function decrementMenuDirect(menuId) {
+            const existing = state.currentCart.find(c => c.menuId === menuId);
+            if (!existing) return;
+            updateCartQty(existing.cartKey, -1);
+        }
+
+        function updateCartQty(cartKey, delta) {
+            const index = state.currentCart.findIndex(c => c.cartKey === cartKey);
+            if (index === -1) return;
+
+            state.currentCart[index].qty += delta;
+            if (state.currentCart[index].qty <= 0) state.currentCart.splice(index, 1);
+
+            renderCart();
+            renderMenu();
+        }
+
+        function renderCart() {
+            const listContainer = document.getElementById('cartItemsList');
+            const countBadge = document.getElementById('cartItemCount');
+            const totalQty = state.currentCart.reduce((sum, item) => sum + item.qty, 0);
+
+            countBadge.textContent = `${totalQty} item`;
+
+            if (state.currentCart.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-8 px-4 border-2 border-dashed border-stone-200 rounded-xl">
+                        <i data-lucide="coffee" class="w-8 h-8 text-stone-300 mx-auto mb-2"></i>
+                        <p class="text-sm font-medium text-zinc-500">Belum ada menu dipilih</p>
+                        <p class="text-xs text-zinc-400 mt-0.5">Klik tombol <strong>+ Tambah</strong> pada daftar menu</p>
+                    </div>
+                `;
+            } else {
+                listContainer.innerHTML = state.currentCart.map(item => `
+                    <div class="flex items-center justify-between gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200/80">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-zinc-900 truncate">${item.name}</p>
+                            ${item.variant ? `<span class="inline-block text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.2 rounded mt-0.5">${item.variant}</span>` : ''}
+                            <p class="text-xs text-emerald-700 font-semibold mt-0.5">${formatRupiah(item.price * item.qty)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="updateCartQty('${item.cartKey}', -1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center transition cursor-pointer">
+                                <i data-lucide="minus" class="w-3 h-3"></i>
+                            </button>
+                            <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+                            <button onclick="updateCartQty('${item.cartKey}', 1)" class="w-7 h-7 rounded-lg bg-white border border-stone-200 hover:bg-emerald-50 hover:text-emerald-600 flex items-center justify-center transition cursor-pointer">
+                                <i data-lucide="plus" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const bill = calculateBill(state.currentCart);
+            document.getElementById('liveSubtotal').textContent = formatRupiah(bill.subtotal);
+            document.getElementById('liveService').textContent = formatRupiah(bill.serviceCharge);
+            document.getElementById('liveTax').textContent = formatRupiah(bill.tax);
+            document.getElementById('liveTotal').textContent = formatRupiah(bill.grandTotal);
+
+            lucide.createIcons();
+        }
+
+        function resetCurrentOrder() {
+            state.currentCart = [];
+            state.editingOrderId = null;
+            const nameInput = document.getElementById('customerName');
+            nameInput.value = '';
+            nameInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20');
+            document.getElementById('nameErrorMsg').classList.add('hidden');
+            document.getElementById('formTitle').textContent = 'Pesanan Baru';
+            document.getElementById('submitBtnText').textContent = 'Submit Pesanan & Hitung Tagihan';
+
+            renderCart();
+            renderMenu();
+        }
+
+        // =========================================================================
+        // 7. SUBMIT ORDER TO FIREBASE & RECEIPT MODAL
+        // =========================================================================
+        async function submitOrder() {
+            const nameInput = document.getElementById('customerName');
+            const customerName = nameInput.value.trim();
+
+            if (!customerName) {
+                document.getElementById('nameErrorMsg').classList.remove('hidden');
+                nameInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20');
+                nameInput.focus();
+                showToast('Harap isi Nama Pemesan terlebih dahulu!', 'error');
+                return;
+            }
+
+            if (state.currentCart.length === 0) {
+                showToast('Pilih minimal 1 menu sebelum submit pesanan!', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitOrderBtn');
+            const submitBtnText = document.getElementById('submitBtnText');
+            const originalText = submitBtnText.textContent;
+            submitBtn.disabled = true;
+            submitBtnText.textContent = 'Menyimpan ke Cloud...';
+
+            const bill = calculateBill(state.currentCart);
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+            const orderPayload = {
+                customerName,
+                items: JSON.parse(JSON.stringify(state.currentCart)),
+                subtotal: bill.subtotal,
+                serviceCharge: bill.serviceCharge,
+                tax: bill.tax,
+                grandTotal: bill.grandTotal,
+                taxMode: state.taxMode,
+                timestamp: timeStr
+            };
+
+            try {
+                let savedDocId = state.editingOrderId;
+                if (state.editingOrderId) {
+                    await window.updateOrderInFirebase(state.editingOrderId, orderPayload);
+                    showToast(`Perubahan pesanan ${customerName} disimpan!`);
+                } else {
+                    savedDocId = await window.saveOrderToFirebase(orderPayload);
+                }
+
+                openReceiptModal({ id: savedDocId, ...orderPayload });
+                resetCurrentOrder();
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan ke Firebase. Cek koneksi atau Firestore Rules!', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtnText.textContent = originalText;
+            }
+        }
+
+        function openReceiptModal(order) {
+            document.getElementById('receiptCustomerName').textContent = order.customerName;
+            document.getElementById('receiptTimestamp').textContent = order.timestamp;
+
+            const itemsHtml = order.items.map(item => `
+                <div class="flex justify-between items-start gap-2 py-1 border-b border-stone-100 last:border-none">
+                    <div>
+                        <span class="font-semibold text-zinc-800">${item.qty}x ${item.name}</span>
+                        ${item.variant ? `<span class="block text-[11px] text-amber-700 font-medium">Varian: ${item.variant}</span>` : ''}
+                    </div>
+                    <span class="font-semibold text-zinc-900 shrink-0">${formatRupiah(item.price * item.qty)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('receiptItemsContainer').innerHTML = itemsHtml;
+            document.getElementById('receiptSubtotal').textContent = formatRupiah(order.subtotal);
+            document.getElementById('receiptService').textContent = formatRupiah(order.serviceCharge);
+            document.getElementById('receiptTaxLabel').textContent = order.taxMode === 'compound' ? 'Pajak PB1 (11% incl. SC)' : 'Pajak PB1 (11%)';
+            document.getElementById('receiptTax').textContent = formatRupiah(order.tax);
+            document.getElementById('receiptGrandTotal').textContent = formatRupiah(order.grandTotal);
+
+            const copyBtn = document.getElementById('receiptCopyWaBtn');
+            copyBtn.onclick = () => copySingleOrderObjToWhatsApp(order);
+
+            document.getElementById('receiptModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receiptModal').classList.add('hidden');
+        }
+
+        function startNextPersonOrder() {
+            closeReceiptModal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => {
+                document.getElementById('customerName').focus();
+            }, 300);
+        }
+
+        // =========================================================================
+        // 8. GROUP SUMMARY, EDIT, DELETE & WHATSAPP EXPORT
+        // =========================================================================
+        function renderSubmittedOrders() {
+            const grid = document.getElementById('submittedOrdersGrid');
+            const countBadge = document.getElementById('groupCountBadge');
+            const peopleBadge = document.getElementById('groupTotalPeopleBadge');
+
+            let totalSub = 0;
+            let totalSc = 0;
+            let totalTax = 0;
+            let totalGrand = 0;
+
+            const updatedOrders = state.submittedOrders.map(order => {
+                const recalculated = calculateBill(order.items || []);
+                totalSub += recalculated.subtotal;
+                totalSc += recalculated.serviceCharge;
+                totalTax += recalculated.tax;
+                totalGrand += recalculated.grandTotal;
+                return { ...order, ...recalculated };
+            });
+
+            countBadge.textContent = updatedOrders.length;
+            peopleBadge.textContent = `${updatedOrders.length} Orang`;
+
+            document.getElementById('groupSubtotal').textContent = formatRupiah(totalSub);
+            document.getElementById('groupService').textContent = formatRupiah(totalSc);
+            document.getElementById('groupTax').textContent = formatRupiah(totalTax);
+            document.getElementById('groupGrandTotal').textContent = formatRupiah(totalGrand);
+
+            if (updatedOrders.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-dashed border-stone-300">
+                        <div class="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-3 text-stone-400">
+                            <i data-lucide="receipt" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-zinc-800">Belum Ada Tagihan Tersimpan</h3>
+                        <p class="text-xs text-zinc-500 mt-1 max-w-md mx-auto">Masukkan nama pemesan dan pilih menu di bagian atas, lalu klik <strong>Submit Pesanan</strong>. Data akan otomatis muncul di semua perangkat secara real-time.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = updatedOrders.map(order => `
+                <div class="bg-white rounded-2xl border border-stone-200 shadow-xs hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+                    <div>
+                        <div class="px-5 py-3.5 bg-stone-50 border-b border-stone-200/80 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-display font-bold text-sm flex items-center justify-center shrink-0 uppercase">
+                                    ${(order.customerName || '?').charAt(0)}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-display font-bold text-base text-zinc-900 truncate">${order.customerName}</h3>
+                                    <p class="text-[11px] text-zinc-400">${order.timestamp || ''}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="editSubmittedOrder('${order.id}')" class="p-1.5 text-zinc-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition" title="Edit Pesanan">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="confirmDeleteOrder('${order.id}')" class="p-1.5 text-zinc-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Pesanan">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-5 space-y-2">
+                            ${(order.items || []).map(item => `
+                                <div class="flex justify-between items-start gap-2 text-xs">
+                                    <div class="text-zinc-700">
+                                        <span class="font-bold text-zinc-900">${item.qty}x</span> ${item.name}
+                                        ${item.variant ? `<span class="text-amber-700 font-medium">(${item.variant})</span>` : ''}
+                                    </div>
+                                    <span class="font-medium text-zinc-800 shrink-0">${formatRupiah(item.price * item.qty)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-4 bg-stone-50/70 border-t border-dashed border-stone-200 space-y-1.5 text-xs">
+                        <div class="flex justify-between text-zinc-500">
+                            <span>Subtotal</span>
+                            <span>${formatRupiah(order.subtotal)}</span>
+                        </div>
+                        <div class="flex justify-between text-zinc-500">
+                            <span>Service Charge (5%)</span>
+                            <span>${formatRupiah(order.serviceCharge)}</span>
+                        </div>
+                        <div class="flex justify-between text-zinc-500">
+                            <span>Pajak PB1 (11%)</span>
+                            <span>${formatRupiah(order.tax)}</span>
+                        </div>
+                        <div class="pt-2 border-t border-stone-200 flex items-center justify-between">
+                            <span class="font-display font-bold text-zinc-900">Total Bayar</span>
+                            <span class="font-display font-extrabold text-base text-emerald-700">${formatRupiah(order.grandTotal)}</span>
+                        </div>
+                        <button onclick="copySingleOrderToWhatsApp('${order.id}')" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Salin Tagihan ${order.customerName}</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function editSubmittedOrder(orderId) {
+            const order = state.submittedOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            state.editingOrderId = order.id;
+            state.currentCart = JSON.parse(JSON.stringify(order.items));
+            
+            const nameInput = document.getElementById('customerName');
+            nameInput.value = order.customerName;
+            document.getElementById('formTitle').textContent = `Edit Pesanan: ${order.customerName}`;
+            document.getElementById('submitBtnText').textContent = 'Simpan Perubahan Pesanan';
+
+            renderCart();
+            renderMenu();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Mengedit pesanan milik ${order.customerName}`);
+        }
+
+        let pendingConfirmCallback = null;
+
+        function openConfirmDialog(title, text, onConfirm) {
+            document.getElementById('confirmDialogTitle').textContent = title;
+            document.getElementById('confirmDialogText').textContent = text;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirmDialogModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmDialog() {
+            document.getElementById('confirmDialogModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById('confirmDialogProceedBtn').addEventListener('click', () => {
+            if (pendingConfirmCallback) pendingConfirmCallback();
+            closeConfirmDialog();
+        });
+
+        function confirmDeleteOrder(orderId) {
+            const order = state.submittedOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            openConfirmDialog(
+                `Hapus Tagihan ${order.customerName}?`,
+                'Rincian pesanan orang ini akan dihapus dari database Firebase.',
+                async () => {
+                    try {
+                        await window.deleteOrderFromFirebase(orderId);
+                        if (state.editingOrderId === orderId) resetCurrentOrder();
+                        showToast(`Tagihan ${order.customerName} dihapus.`);
+                    } catch (e) {
+                        showToast('Gagal menghapus data dari Firebase.', 'error');
+                    }
+                }
+            );
+        }
+
+        function confirmClearAllOrders() {
+            if (state.submittedOrders.length === 0) {
+                showToast('Belum ada data tagihan untuk dihapus.', 'error');
+                return;
+            }
+            openConfirmDialog(
+                'Hapus Semua Rekap Tagihan?',
+                'Seluruh data tagihan orang yang sudah disubmit akan dihapus permanen dari database.',
+                async () => {
+                    try {
+                        await window.clearAllOrdersFromFirebase();
+                        resetCurrentOrder();
+                        showToast('Semua rekap tagihan berhasil dikosongkan.');
+                    } catch (e) {
+                        showToast('Gagal mengosongkan database.', 'error');
+                    }
+                }
+            );
+        }
+
+        // =========================================================================
+        // 9. CLIPBOARD EXPORT (WHATSAPP FORMAT) & UTILITIES
+        // =========================================================================
+        function copyTextToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Rincian tagihan berhasil disalin ke clipboard!');
+            } catch (err) {
+                showToast('Gagal menyalin teks.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copySingleOrderObjToWhatsApp(rawOrder) {
+            const calc = calculateBill(rawOrder.items);
+            let lines = [
+                `*KUDOS COFFEE & MATCHA BAR*`,
+                `Tagihan: *${rawOrder.customerName}*`,
+                `--------------------------------`,
+                ...rawOrder.items.map(i => `• ${i.qty}x ${i.name}${i.variant ? ` (${i.variant})` : ''} = ${formatRupiah(i.price * i.qty)}`),
+                `--------------------------------`,
+                `Subtotal: ${formatRupiah(calc.subtotal)}`,
+                `Service Charge (5%): ${formatRupiah(calc.serviceCharge)}`,
+                `Pajak PB1 (11%): ${formatRupiah(calc.tax)}`,
+                `*TOTAL BAYAR: ${formatRupiah(calc.grandTotal)}*`
+            ];
+            copyTextToClipboard(lines.join('\n'));
+        }
+
+        function copySingleOrderToWhatsApp(orderId) {
+            const rawOrder = state.submittedOrders.find(o => o.id === orderId);
+            if (!rawOrder) return;
+            copySingleOrderObjToWhatsApp(rawOrder);
+        }
+
+        function copyGroupSummaryToWhatsApp() {
+            if (state.submittedOrders.length === 0) {
+                showToast('Belum ada tagihan tersimpan untuk disalin.', 'error');
+                return;
+            }
+
+            let grandTotalGroup = 0;
+            let lines = [
+                `*REKAP SPLIT BILL - KUDOS COFFEE & MATCHA BAR*`,
+                `================================`,
+                ``
+            ];
+
+            state.submittedOrders.forEach((order, idx) => {
+                const calc = calculateBill(order.items);
+                grandTotalGroup += calc.grandTotal;
+
+                lines.push(`*${idx + 1}. ${order.customerName}* — *${formatRupiah(calc.grandTotal)}*`);
+                order.items.forEach(i => {
+                    lines.push(`   - ${i.qty}x ${i.name}${i.variant ? ` (${i.variant})` : ''} (${formatRupiah(i.price * i.qty)})`);
+                });
+                lines.push(`   _(Subtotal: ${formatRupiah(calc.subtotal)} + SC 5%: ${formatRupiah(calc.serviceCharge)} + PB1 11%: ${formatRupiah(calc.tax)})_`);
+                lines.push(``);
+            });
+
+            lines.push(`================================`);
+            lines.push(`*GRAND TOTAL GRUP (${state.submittedOrders.length} Orang): ${formatRupiah(grandTotalGroup)}*`);
+
+            copyTextToClipboard(lines.join('\n'));
+        }
+
+        function scrollToGroupSummary() {
+            document.getElementById('groupSummarySection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs font-bold text-white transition-all transform translate-y-2 opacity-0 ${
+                type === 'error' ? 'bg-rose-600' : 'bg-zinc-900 border border-zinc-700'
+            }`;
+
+            toast.innerHTML = `
+                <i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 ${type === 'error' ? 'text-white' : 'text-emerald-400'} shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        window.onload = initApp;
+    </script>
+
+    <!-- FIREBASE FIRESTORE REAL-TIME INTEGRATION -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { 
+            getFirestore, collection, addDoc, updateDoc, deleteDoc, getDocs, doc, onSnapshot, query, orderBy, serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDO312tXL0uqIaWo6yxkzxamH12QyOH0x0",
+            authDomain: "splitbill-cgwf381.firebaseapp.com",
+            databaseURL: "https://splitbill-cgwf381-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "splitbill-cgwf381",
+            storageBucket: "splitbill-cgwf381.firebasestorage.app",
+            messagingSenderId: "756560292873",
+            appId: "1:756560292873:web:297e31b722761ac20d1cd8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const ordersCol = collection(db, "orders");
+        const statusBadge = document.getElementById("dbStatusBadge");
+
+        // Simpan pesanan baru ke Firestore
+        window.saveOrderToFirebase = async function(orderData) {
+            const docRef = await addDoc(ordersCol, {
+                ...orderData,
+                createdAt: serverTimestamp()
+            });
+            return docRef.id;
+        };
+
+        // Update pesanan yang diedit di Firestore
+        window.updateOrderInFirebase = async function(docId, orderData) {
+            await updateDoc(doc(db, "orders", docId), {
+                ...orderData,
+                updatedAt: serverTimestamp()
+            });
+        };
+
+        // Hapus satu pesanan dari Firestore
+        window.deleteOrderFromFirebase = async function(docId) {
+            await deleteDoc(doc(db, "orders", docId));
+        };
+
+        // Hapus semua pesanan di koleksi "orders"
+        window.clearAllOrdersFromFirebase = async function() {
+            const snapshot = await getDocs(ordersCol);
+            const deletePromises = snapshot.docs.map(d => deleteDoc(doc(db, "orders", d.id)));
+            await Promise.all(deletePromises);
+        };
+
+        // Listener Real-time dari Firestore
+        const q = query(ordersCol, orderBy("createdAt", "desc"));
+        onSnapshot(q, (snapshot) => {
+            if (statusBadge) {
+                statusBadge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1";
+                statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Cloud Live`;
+            }
+
+            const liveOrders = snapshot.docs.map(d => ({
+                id: d.id,
+                ...d.data()
+            }));
+
+            if (typeof window.onFirebaseOrdersUpdated === "function") {
+                window.onFirebaseOrdersUpdated(liveOrders);
+            }
+        }, (error) => {
+            console.error("Firestore error:", error);
+            if (statusBadge) {
+                statusBadge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1";
+                statusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> DB Error`;
+            }
+        });
+    </script>
+</body>
+</html>
