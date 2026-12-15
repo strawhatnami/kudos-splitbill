@@ -56,6 +56,60 @@
         }
     </style>
 </head>
+<!-- Tambahkan sebelum </body> di index.html -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { 
+    getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy, serverTimestamp 
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  // 1. Ganti dengan konfigurasi dari Firebase Console milikmu
+  const firebaseConfig = {
+    apiKey: "ISI_API_KEY_KAMU",
+    authDomain: "ISI_PROJECT_ID.firebaseapp.com",
+    projectId: "ISI_PROJECT_ID",
+    storageBucket: "ISI_PROJECT_ID.appspot.com",
+    messagingSenderId: "ISI_SENDER_ID",
+    appId: "ISI_APP_ID"
+  };
+
+  // 2. Inisialisasi Firebase & Firestore
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const ordersCol = collection(db, "orders");
+
+  // 3. Fungsi Simpan Pesanan ke Cloud (Panggil saat tombol Submit diklik)
+  window.saveOrderToFirebase = async function(orderData) {
+    try {
+      await addDoc(ordersCol, {
+        ...orderData,
+        createdAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error("Gagal menyimpan pesanan:", error);
+      alert("Gagal terhubung ke database!");
+    }
+  };
+
+  // 4. Fungsi Hapus Pesanan dari Cloud
+  window.deleteOrderFromFirebase = async function(docId) {
+    await deleteDoc(doc(db, "orders", docId));
+  };
+
+  // 5. Listener Real-time (Otomatis update UI setiap ada pesanan masuk/dihapus)
+  const q = query(ordersCol, orderBy("createdAt", "asc"));
+  onSnapshot(q, (snapshot) => {
+    const liveOrders = snapshot.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+    
+    // Panggil fungsi render ulang daftar rekap tagihan di aplikasi kamu
+    if (typeof window.renderGroupOrders === "function") {
+      window.renderGroupOrders(liveOrders);
+    }
+  });
+</script>
 <body class="bg-stone-100 text-zinc-900 font-sans antialiased min-h-screen flex flex-col">
 
     <!-- Top Navigation Header -->
